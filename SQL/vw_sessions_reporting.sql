@@ -118,3 +118,37 @@ SELECT
 FROM
   `ecommerce-funnel-conversion.ecommerce_analytics.vw_sessions_reporting`;
 
+
+
+-- trend line rise and drop exact cause
+SELECT
+  traffic_medium,
+  device_category,
+  COUNT(DISTINCT unique_session_id) AS sessions,
+  SUM(has_purchase) AS orders,
+  ROUND(SUM(session_revenue), 2) AS revenue,
+  ROUND(SUM(session_revenue) / NULLIF(SUM(has_purchase), 0), 2) AS aov,
+  ROUND(SUM(has_purchase) / NULLIF(COUNT(DISTINCT unique_session_id), 0) * 100, 2) AS cvr_pct
+FROM
+  `ecommerce-funnel-conversion.ecommerce_analytics.vw_sessions_reporting`
+WHERE
+  event_date BETWEEN '2020-12-10' AND '2020-12-22' -- Peak window
+GROUP BY
+  1, 2
+ORDER BY
+  revenue DESC;
+
+
+
+-- 31st jan trend line
+SELECT
+  event_name,
+  purchase_revenue_usd,
+  COUNT(1) AS event_count
+FROM
+  `ecommerce-funnel-conversion.ecommerce_analytics.fact_events`
+WHERE
+  event_date = '2021-01-31'
+  AND event_name = 'purchase'
+GROUP BY
+  1, 2;
